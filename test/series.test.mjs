@@ -143,13 +143,13 @@ test('gutter: bands, points, columns, hover bands and x labels right of it; grid
 	assert.deepEqual(hits, [[20, 20], [40, 20], [60, 20], [80, 20]]);
 	assert.deepEqual(texts(svg, 'tick').map((t) => t.x), ['0', '0', '0']);
 	assert.equal(grid(svg).length, 3, 'gridlines from 0 to 100%');
-	assert.deepEqual(texts(svg, 'x').map((t) => [t.text, t.x]), [['Mon', '30%'], ['Thu', '90%'], ['Tue', '50%'], ['Wed', '70%']]);
+	assert.deepEqual(texts(svg, 'x').map((t) => [t.text, t.x]), [['Mon', '30%'], ['Tue', '50%'], ['Wed', '70%'], ['Thu', '90%']]);
 	// a first label that does not fit its band starts at the plot's edge; the k-th spacing is over the plot's
 	// 90% of 343px: a band of 10.29px, '1 Oct' (40px) → every 6th, 7 Oct too close to the first, 25 Oct to the last
 	const month = Array.from({ length: 30 }, (_, i) => P(`${i + 1} Oct`, i));
 	const xs = texts(Charts.series(month, { names: ['c'], gutter: 10 }), 'x');
-	assert.deepEqual(xs.map((t) => [t.text, t.x, t.attrs]), [['1 Oct', '10%', ''], ['30 Oct', '100%', ' text-anchor="end"'],
-		['13 Oct', '47.5%', ' text-anchor="middle"'], ['19 Oct', '65.5%', ' text-anchor="middle"']]);
+	assert.deepEqual(xs.map((t) => [t.text, t.x, t.attrs]), [['1 Oct', '10%', ''], ['13 Oct', '47.5%', ' text-anchor="middle"'],
+		['19 Oct', '65.5%', ' text-anchor="middle"'], ['30 Oct', '100%', ' text-anchor="end"']]);
 	// zero is no gutter, byte for byte
 	assert.equal(Charts.series(month, { names: ['c'], gutter: 0 }), Charts.series(month, { names: ['c'] }));
 });
@@ -214,18 +214,30 @@ test('stacked columns: parts on each other, 2px apart, only the top one rounded'
 test('x labels: the first and the last, under their point when they fit a band, and every k-th that fits at 343px', () => {
 	const month = Array.from({ length: 30 }, (_, i) => P(`${i + 1} Oct`, i));
 	const xs = texts(Charts.series(month, { names: ['c'] }), 'x');
-	assert.deepEqual(xs.map((t) => t.text), ['1 Oct', '30 Oct', '7 Oct', '13 Oct', '19 Oct']);
-	assert.deepEqual(xs.slice(0, 2).map((t) => [t.x, t.attrs]), [['0', ''], ['100%', ' text-anchor="end"']]);
-	assert.deepEqual(xs.slice(2).map((t) => t.x), ['21.667%', '41.667%', '61.667%']);
+	assert.deepEqual(xs.map((t) => t.text), ['1 Oct', '7 Oct', '13 Oct', '19 Oct', '30 Oct']);
+	assert.deepEqual([xs[0], xs[4]].map((t) => [t.x, t.attrs]), [['0', ''], ['100%', ' text-anchor="end"']]);
+	assert.deepEqual(xs.slice(1, 4).map((t) => t.x), ['21.667%', '41.667%', '61.667%']);
 	const week = texts(Charts.series(['Mon', 'Tue', 'Wed', 'Thu'].map((d) => P(d, 1)), { names: ['c'] }), 'x');
-	assert.deepEqual(week.map((t) => [t.text, t.x, t.attrs]), [['Mon', '12.5%', ' text-anchor="middle"'], ['Thu', '87.5%', ' text-anchor="middle"'],
-		['Tue', '37.5%', ' text-anchor="middle"'], ['Wed', '62.5%', ' text-anchor="middle"']]);
+	assert.deepEqual(week.map((t) => [t.text, t.x, t.attrs]), [['Mon', '12.5%', ' text-anchor="middle"'], ['Tue', '37.5%', ' text-anchor="middle"'],
+		['Wed', '62.5%', ' text-anchor="middle"'], ['Thu', '87.5%', ' text-anchor="middle"']]);
 	assert.deepEqual(texts(Charts.series([P('only', 1)], { names: ['c'] }), 'x').map((t) => [t.text, t.x]), [['only', '50%']]);
 	// the step comes from the longest label, so the labels are evenly spaced even where short ones would fit:
 	// a 12-character label → (96 + 12) / (343 / 30) → every 10th
 	const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcd'.split('').map((c, i) => P(i === 14 ? 'x'.repeat(12) : c, 1));
-	assert.deepEqual(texts(Charts.series(chars, { names: ['c'] }), 'x').map((t) => t.text), ['A', 'd', 'K', 'U']);
+	assert.deepEqual(texts(Charts.series(chars, { names: ['c'] }), 'x').map((t) => t.text), ['A', 'K', 'U', 'd']);
 	assert.equal(texts(Charts.series([P('a', 1)], { names: ['c'] }), 'x')[0].y, TOP + PLOT + 15);
+});
+
+test('x labels are written in point order: text order follows the axis', () => {
+	// 14 daily points at 343px: the first, the last and middle ones between them
+	const days = Array.from({ length: 14 }, (_, i) => P(`${String(14 + i).padStart(2, '0')}.11`, i));
+	const order = (svg) => texts(svg, 'x').map((t) => days.findIndex((d) => d.x === t.text));
+	for (const svg of [Charts.series(days, { names: ['c'] }), Charts.series(days, { names: ['c'], gutter: 12, form: 'columns' })]) {
+		const idx = order(svg);
+		assert.ok(idx.length >= 3, `a first, a middle and a last label, got ${idx.length}`);
+		assert.deepEqual([idx[0], idx.at(-1)], [0, 13]);
+		assert.ok(idx.every((v, k) => k === 0 || v > idx[k - 1]), `labels out of point order: ${idx}`);
+	}
 });
 
 test('hover: a transparent band a point, the full plot height, with a title naming every series', () => {

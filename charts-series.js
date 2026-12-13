@@ -194,10 +194,13 @@
 		// x labels: the first and the last, and every k-th between them that fits at the narrow width. The
 		// first and the last sit under their point when half of them fits in half a band there, else at the edge.
 		// Measured over the plot's share of the narrow width, from the plot's left edge.
-		var ly = top + PLOT + 15, plot = NARROW * (100 - off) / 100, bw2 = plot / N, maxLen = 0, right = edge(0, 0), lastLeft;
+		// Written in point order: the last one is measured before the middle ones, its text goes after them.
+		var ly = top + PLOT + 15, plot = NARROW * (100 - off) / 100, bw2 = plot / N, maxLen = 0, label, right = edge(0, 0), lastLeft;
+		out += label;
 		for (i = 0; i < N; i++) maxLen = Math.max(maxLen, points[i].x.length);
 		if (N > 1) {
 			lastLeft = plot - edge(N - 1, 1);
+			var tail = label;
 			for (var step = Math.ceil((maxLen * GLYPH + 12) / bw2), m = step; m < N - 1; m += step) {
 				var c = (m + 0.5) * bw2, half = points[m].x.length * GLYPH / 2;
 				if (c - half >= right + 12 && c + half + 12 <= lastLeft) {
@@ -205,6 +208,7 @@
 					right = c + half;
 				}
 			}
+			out += tail;
 		}
 
 		// hover: a transparent band a point, the full plot height, with a <title>
@@ -217,14 +221,15 @@
 		}
 		return { body: out, h: ly + XL - 15 };
 
-		// the first (end 0) or the last (end 1) label; returns how far it reaches from its edge at 343px
+		// the first (end 0) or the last (end 1) label, its markup into label; returns how far it reaches from
+		// its edge at 343px
 		function edge(i, end) {
 			var len = points[i].x.length * GLYPH;
 			if (len <= bw2) {
-				out += xl(i, _.pct(cx(i)), 'middle');
+				label = xl(i, _.pct(cx(i)), 'middle');
 				return (bw2 + len) / 2;
 			}
-			out += xl(i, end ? '100%' : off ? _.pct(off) : 0, end ? 'end' : 'start');
+			label = xl(i, end ? '100%' : off ? _.pct(off) : 0, end ? 'end' : 'start');
 			return len;
 		}
 		function xl(i, x, anchor) {

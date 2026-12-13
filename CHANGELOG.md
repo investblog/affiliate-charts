@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.1 — 2026-12-13
+
+A fix for the series. No API change.
+
+- The x labels are written in point order. The last label used to come second in the markup, before the
+  middle ones, so a screen reader or `textContent` read "14.11, 27.11, 17.11, 20.11, 23.11". Each label
+  keeps its position and attributes, so the chart looks the same. A series with labels between the first
+  and the last gets new bytes and new ids once, because ids are hashed from the markup. A series with
+  only the first and the last label keeps its bytes.
+
 ## 1.3.0 — 2026-11-18
 
 The heatmap as a status matrix, from issue #3 (ADR 022). Every new option is opt-in. Every heatmap's

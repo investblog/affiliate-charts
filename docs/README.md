@@ -291,7 +291,8 @@ Layout and colour: ADR 015; `second` and `gutter`: ADR 021. In short:
   tick text through `format`, default `n(v, 6)`. All values zero or `null`: one tick, 0.
 - **x labels:** the first and the last always — under their point when the label fits in one band at
   343 px, else at the plot's edge; between them every k-th, k from the longest label at 343 px (8 px a
-  character, a 12 px gap), skipping any that would touch the first or the last.
+  character, a 12 px gap), skipping any that would touch the first or the last. Written in point order,
+  so text order (a screen reader, `textContent`) follows the axis.
 - **Hover:** a transparent band per point with a `<title>`: `x: name display`, one entry per series,
   `previous` last. No script.
 - Class hooks: `-line`, `-area`, `-bar`, `-dot`, `-prev`, `-grid`, `-tick`, `-x`, `-hit`, `-key`, plus the
