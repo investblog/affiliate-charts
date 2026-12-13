@@ -32,6 +32,9 @@ The milestone table is in
   slot, two-character shorts, `gutter: 35`, `domain: [0, 60]`; 208 px against ~364 px before. Released
   2026-11-18 with a repo revision: npm description, demo phone layout and OpenGraph, `docs/social.png`
 - [x] Upload `docs/social.png` as the repository's social preview (GitHub Settings; no API; 2026-11-18)
+- [x] 1.3.1 — the series' x labels in point order: the last one was written second, before the middle
+  ones, so text order (screen reader, `textContent`) did not follow the axis. Positions unchanged: 2700
+  cases against 1.3.0 differ only in that label's place; series 3175 → 3189 B gz (2026-12-13)
 - [ ] Decide: a public `ramp(brand, theme)` → the five step colours, so a page can write its theme CSS
   for one render without reading fills from two (asked for by the first matrix consumer; nice to have)
 - [ ] Decide: a lighter `tint` on the dark theme (reported as dull; by design it blends toward the
